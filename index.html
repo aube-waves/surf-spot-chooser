@@ -20,7 +20,7 @@ main{max-width:760px;margin:-12px auto 40px;padding:0 14px}.panel,.spot,.advice,
 .advice{background:#eaf6f2;border-color:#cce8dd}.advice h2{font-size:17px;margin:0 0 8px}.advice p{font-size:13px;line-height:1.75;margin:8px 0}.advice .best{font-size:24px;font-weight:800;color:var(--green)}
 button{border:0;background:var(--sea);color:white;padding:12px 15px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}button.secondary{background:#edf4f6;color:var(--ink)}button:disabled{opacity:.55;cursor:wait}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.notice{font-size:11px;color:var(--muted);line-height:1.6}.status{font-size:12px;color:var(--muted);margin-top:9px;min-height:18px}
-.mailbox h2{font-size:16px;margin:0 0 8px}.mailrow{display:flex;align-items:center;gap:8px}.mailrow input{flex:1;min-width:0}.mailtime{font-size:13px;background:#f4f8f9;padding:10px;border-radius:9px;margin:10px 0}
+.mailbox{display:none}.mailbox h2{font-size:16px;margin:0 0 8px}.mailrow{display:flex;align-items:center;gap:8px}.mailrow input{flex:1;min-width:0}.mailtime{font-size:13px;background:#f4f8f9;padding:10px;border-radius:9px;margin:10px 0}
 footer{text-align:center;color:#819198;font-size:11px;padding:5px 18px 30px}
 @media(max-width:420px){.controls{grid-template-columns:1fr}.metrics{gap:7px}.size{font-size:25px}}
 </style>
@@ -59,8 +59,8 @@ footer{text-align:center;color:#819198;font-size:11px;padding:5px 18px 30px}
 <footer>Surf Spot Chooser · Prototype · Forecasts are estimates, not live surf observations.</footer>
 <script>
 const spots=[
- {name:"飯岡・信号下",lat:35.704,lon:140.731,windFactor:1,swellFactor:1},
- {name:"平井海岸",lat:36.003,lon:140.626,windFactor:1,swellFactor:1}
+ {name:"飯岡・信号下",lat:35.704,lon:140.731,offshoreDir:0,swellDirs:[180,225,270],windFactor:1,swellFactor:1},
+ {name:"平井海岸",lat:36.003,lon:140.626,offshoreDir:225,swellDirs:[45,90],windFactor:1,swellFactor:1}
 ];
 const $=id=>document.getElementById(id);
 let forecast={};
@@ -68,13 +68,14 @@ const jpDate=s=>{const d=new Date(s+"T12:00:00");return `${d.getMonth()+1}月${d
 const dirName=d=>{if(d==null)return"—";return ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"][Math.round(d/22.5)%16]};
 const waveLabel=m=>{if(m<.25)return"スネ前後";if(m<.45)return"ヒザ";if(m<.7)return"モモ";if(m<.95)return"コシ";if(m<1.3)return"ハラ";if(m<1.7)return"ムネ";if(m<2.1)return"カタ";if(m<2.6)return"アタマ";return"頭オーバー"};
 const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
-function score(wind,gust,wave,period){let s=100;if(wind!=null)s-=Math.max(0,wind-2)*7;if(gust!=null)s-=Math.max(0,gust-4)*2.2;if(period!=null)s+=Math.min(8,Math.max(0,period-7)*2);if(wave!=null&&wave<.25)s-=8;return Math.max(20,Math.min(98,Math.round(s)))}
+function angleDiff(a,b){return Math.abs(((a-b+540)%360)-180)}function score(wind,direction,wave,waveDir,spot){let windScore=60;if(wind!=null)windScore-=Math.min(32,Math.max(0,wind-2)*4);if(direction!=null)windScore-=Math.round(angleDiff(direction,spot.offshoreDir)/180*28);let sizeScore=wave==null?12:(wave>=.7&&wave<=2.1?25:Math.max(0,25-Math.min(25,Math.abs(wave-(wave<.7?.7:2.1))*22)));let swellScore=waveDir==null?6:Math.max(0,15-Math.min(...spot.swellDirs.map(d=>angleDiff(waveDir,d)))/180*15);let total=windScore+sizeScore+swellScore;if(wind!=null&&wind>=5&&wave!=null&&wave>=2.1&&direction!=null&&angleDiff(direction,spot.offshoreDir)>=90)total-=25;return Math.max(0,Math.min(100,Math.round(total)))}
+function weatherLabel(code){if(code==null)return "データなし";if(code===0)return "☀️ 晴れ";if([1,2].includes(code))return "🌤️ くもり";if(code===3)return "☁️ 曇り";if((code>=51&&code<=67)||(code>=80&&code<=82))return "🌧️ 雨";if((code>=71&&code<=77)||(code>=85&&code<=86))return "❄️ 雪";if(code>=95)return "⛈️ 雷雨";return "☁️ 曇り"}
 async function getJson(url){const r=await fetch(url);if(!r.ok)throw Error("予報APIへの接続に失敗しました");return r.json()}
 async function loadSpot(spot){
  const base="https://api.open-meteo.com/v1/forecast";
  const marine="https://marine-api.open-meteo.com/v1/marine";
  const [w,m]=await Promise.all([
-  getJson(`${base}?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation&timezone=Asia%2FTokyo&forecast_days=7`),
+  getJson(`${base}?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wind_speed_10m,wind_direction_10m,weather_code&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=7`),
   getJson(`${marine}?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wave_height,wave_direction,wave_period&timezone=Asia%2FTokyo&forecast_days=7`)
  ]);
  return {w:w.hourly,m:m.hourly};
@@ -85,13 +86,13 @@ function makeCard(spot,data,date,start){
  if(!idx.length)return null;
  const vals=k=>idx.map(i=>data.w[k]?.[i]).filter(v=>v!=null);
  const mvals=k=>idx.map(i=>data.m[k]?.[i]).filter(v=>v!=null);
- const wind=avg(vals("wind_speed_10m")),gust=Math.max(...vals("wind_gusts_10m"),0),direction=avg(vals("wind_direction_10m"));
+ const wind=avg(vals("wind_speed_10m")),direction=avg(vals("wind_direction_10m"));
  const wave=avg(mvals("wave_height")),period=avg(mvals("wave_period")),waveDir=avg(mvals("wave_direction"));
- const sc=score(wind,gust,wave,period);
- const rain=avg(vals("precipitation"))||0;
+ const sc=score(wind,direction,wave,waveDir,spot);
+ const weather=avg(vals("weather_code"));
  const windText=wind==null?"データなし":`${dirName(direction)} ${wind.toFixed(1)} m/s`;
  const size=wave==null?"取得できず":waveLabel(wave);
- return {spot,sc,wind,gust,direction,wave,period,waveDir,rain,size,windText,idx};
+ return {spot,sc,wind,direction,wave,period,waveDir,weather,size,windText,idx};
 }
 function renderCard(c){
  if(!c)return `<article class="spot"><b>予報データがありません</b><p class="sub">この日時はAPIの予報対象外の可能性があります。</p></article>`;
@@ -101,12 +102,13 @@ function renderCard(c){
   <div class="summary"><strong>${c.spot.name}</strong><span class="pill ${c.sc<60?"warn":""}">${pill}</span></div>
   <div class="summary"><div><div class="sub">予想サイズ</div><div class="size">${c.size}</div></div><div class="score">${c.sc}<small style="font-size:12px;color:#71838a"> 点</small></div></div>
   <div class="metrics">
-   <div class="metric"><small>平均風速</small><strong>${c.wind==null?"—":c.wind.toFixed(1)+" m/s"}</strong></div>
-   <div class="metric"><small>最大瞬間風速</small><strong>${c.gust?c.gust.toFixed(1)+" m/s":"—"}</strong></div>
-   <div class="metric"><small>風向</small><strong>${dirName(c.direction)}</strong></div>
+   
+   
+   <div class="metric"><small>風向・平均風速</small><strong>${dirName(c.direction)} ${c.wind==null?"—":c.wind.toFixed(1)+" m/s"}</strong></div>
+   <div class="metric"><small>天気</small><strong>${weatherLabel(c.weather)}</strong></div>
    <div class="metric"><small>波の周期</small><strong>${c.period==null?"—":c.period.toFixed(1)+" 秒"}</strong></div>
    <div class="metric"><small>うねり向き</small><strong>${dirName(c.waveDir)}</strong></div>
-   <div class="metric"><small>降水量（時間平均）</small><strong>${c.rain.toFixed(1)} mm</strong></div>
+   
   </div>
   <div class="sub">${condition}</div>
   <div class="tide-head"><strong>🌊 潮の情報</strong><span class="pill warn">潮汐データ未接続</span></div>
@@ -118,7 +120,7 @@ function buildAdvice(cards,date){
  if(!best){$("advice").innerHTML="<h2>💡 ワンポイントアドバイス</h2><p>選択日の予報データがありません。別の日付を選んでください。</p>";return}
  const other=sorted[1];
  const why=best.wind!=null&&best.wind<3?"風が比較的弱く、面が整いやすい可能性があります。":"風速・波のバランスから、こちらを候補にするのがおすすめです。";
- $("advice").innerHTML=`<h2>💡 ${jpDate(date)}のワンポイント</h2><div class="best">${best.spot.name}がおすすめ</div><p><b>狙い目の時間帯：</b> ${$("timeSelect").value}:00〜${Number($("timeSelect").value)+3}:00</p><p>${why} 平均風速は${best.wind==null?"不明":best.wind.toFixed(1)+" m/s"}、最大瞬間風速は${best.gust.toFixed(1)} m/s、予想サイズは${best.size}です。</p>${other?`<p>${other.spot.name}との比較では約${Math.abs(best.sc-other.sc)}点の差です。`:""}<p class="notice">※スコアは試作段階の簡易目安です。風向と各ポイントの相性、潮汐、実際の地形特性を十分に検証した正式評価ではありません。</p>`;
+ $("advice").innerHTML=`<h2>💡 ${jpDate(date)}のワンポイント</h2><div class="best">${best.spot.name}がおすすめ</div><p><b>狙い目の時間帯：</b> ${$("timeSelect").value}:00〜${Number($("timeSelect").value)+3}:00</p><p>${why} 平均風速は${best.wind==null?"不明":best.wind.toFixed(1)+" m/s"}、、予想サイズは${best.size}です。</p>${other?`<p>${other.spot.name}との比較では約${Math.abs(best.sc-other.sc)}点の差です。`:""}<p class="notice">※スコアは試作段階の簡易目安です。風向と各ポイントの相性、潮汐、実際の地形特性を十分に検証した正式評価ではありません。</p>`;
 }
 async function refresh(){
  $("refresh").disabled=true;$("status").textContent="2ポイントの予報を取得中…";
