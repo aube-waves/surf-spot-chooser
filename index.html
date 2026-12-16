@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b2533">
+<title>Surf Spot Chooser</title>
+<style>
+:root{--navy:#0b2533;--ink:#132c38;--muted:#6b7d86;--sea:#1687a5;--foam:#eaf6f7;--line:#dce8eb;--green:#147d63;--amber:#a56b12}
+*{box-sizing:border-box}body{margin:0;background:#f3f7f8;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif}
+header{background:linear-gradient(130deg,#0b2533,#14536a);color:white;padding:24px 18px 30px}
+.wrap{max-width:760px;margin:auto}.brand{display:flex;justify-content:space-between;align-items:center;gap:12px}.brand h1{font-size:21px;margin:0}.tag{font-size:11px;border:1px solid #ffffff55;border-radius:30px;padding:5px 9px;color:#d8f4f6}
+header p{color:#c5dce3;font-size:13px;margin:9px 0 0}
+main{max-width:760px;margin:-12px auto 40px;padding:0 14px}.panel,.spot,.advice,.mailbox{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px;box-shadow:0 4px 16px #143b4b0a}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}select,input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit}
+.section-title{font-size:16px;margin:4px 0 12px}.sub{font-size:12px;color:var(--muted)}
+.summary{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.score{font-size:28px;font-weight:800;color:var(--green)}.pill{font-size:11px;padding:5px 9px;border-radius:30px;background:#e8f5ef;color:var(--green);white-space:nowrap}.pill.warn{background:#fff3df;color:var(--amber)}
+.size{font-size:29px;font-weight:800;letter-spacing:-1px}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}.metric{background:#f5f9fa;border-radius:11px;padding:10px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{font-size:15px;display:block;margin-top:3px}
+.tide-head{display:flex;justify-content:space-between;align-items:center;margin:12px 0 6px}.tidebar{height:8px;border-radius:9px;background:linear-gradient(90deg,#d5eef4,#1788aa);margin:8px 0}.hours{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.hour{border:1px solid var(--line);border-radius:9px;padding:8px 5px;text-align:center}.hour b{font-size:12px}.hour span{display:block;font-size:11px;color:var(--muted);margin-top:3px}
+.advice{background:#eaf6f2;border-color:#cce8dd}.advice h2{font-size:17px;margin:0 0 8px}.advice p{font-size:13px;line-height:1.75;margin:8px 0}.advice .best{font-size:24px;font-weight:800;color:var(--green)}
+button{border:0;background:var(--sea);color:white;padding:12px 15px;border-radius:10px;font-weight:700;font-size:14px;cursor:pointer}button.secondary{background:#edf4f6;color:var(--ink)}button:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.notice{font-size:11px;color:var(--muted);line-height:1.6}.status{font-size:12px;color:var(--muted);margin-top:9px;min-height:18px}
+.mailbox h2{font-size:16px;margin:0 0 8px}.mailrow{display:flex;align-items:center;gap:8px}.mailrow input{flex:1;min-width:0}.mailtime{font-size:13px;background:#f4f8f9;padding:10px;border-radius:9px;margin:10px 0}
+footer{text-align:center;color:#819198;font-size:11px;padding:5px 18px 30px}
+@media(max-width:420px){.controls{grid-template-columns:1fr}.metrics{gap:7px}.size{font-size:25px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><h1>🏄 Surf Spot Chooser</h1><span class="tag">WEEKEND SURF FORECAST</span></div>
+ <p>飯岡・信号下 × 平井海岸｜波・風・潮をまとめて比較</p>
+</div></header>
+<main>
+ <section class="panel">
+  <div class="controls">
+   <div class="field"><label for="dateSelect">予報日を選択</label><select id="dateSelect"><option>予報を取得中…</option></select></div>
+   <div class="field"><label for="timeSelect">比較する時間帯</label><select id="timeSelect"><option value="6">6:00〜9:00</option><option value="7">7:00〜10:00</option><option value="8">8:00〜11:00</option></select></div>
+  </div>
+  <div class="actions"><button id="refresh">予報を更新</button><button class="secondary" id="weekend">今週末を見る</button></div>
+  <div class="status" id="status">予報データを読み込んでいます…</div>
+ </section>
+ <div class="summary"><h2 class="section-title">選択日のポイント比較</h2><span class="sub" id="selectedDate"></span></div>
+ <section id="spots">
+  <article class="spot"><div class="sub">予報を読み込み中…</div></article>
+ </section>
+ <section class="advice" id="advice">
+  <h2>💡 ワンポイントアドバイス</h2><p>予報を取得すると、おすすめポイント・時間帯と前日／翌日の比較を表示します。</p>
+ </section>
+ <section class="mailbox">
+  <h2>✉️ 毎週金曜日のメール通知</h2>
+  <div class="mailtime">通知予定：<strong>毎週金曜日 8:00（日本時間）</strong></div>
+  <label class="sub" for="email">通知先メールアドレス</label>
+  <div class="mailrow"><input id="email" type="email" placeholder="your@email.com"><button id="saveEmail">登録</button></div>
+  <p class="notice">この試作版ではメールアドレスをこのブラウザ内に保存するだけです。毎週の自動送信には、公開後にGitHub Actionsなどの定期実行とメール配信サービスを接続する必要があります。</p>
+  <div class="status" id="mailStatus"></div>
+ </section>
+ <p class="notice">波サイズは予報波高からの簡易推定です。実際の見た目のサイズは地形・うねり・セットで変わります。潮位はこの試作ではデータ接続前のため、潮汐の実測値を表示していません。潮の上げ下げ・満干潮時刻を正確に表示するには、利用条件を確認した潮汐データ源の接続が必要です。</p>
+</main>
+<footer>Surf Spot Chooser · Prototype · Forecasts are estimates, not live surf observations.</footer>
+<script>
+const spots=[
+ {name:"飯岡・信号下",lat:35.704,lon:140.731,windFactor:1,swellFactor:1},
+ {name:"平井海岸",lat:36.003,lon:140.626,windFactor:1,swellFactor:1}
+];
+const $=id=>document.getElementById(id);
+let forecast={};
+const jpDate=s=>{const d=new Date(s+"T12:00:00");return `${d.getMonth()+1}月${d.getDate()}日（${["日","月","火","水","木","金","土"][d.getDay()]}）`};
+const dirName=d=>{if(d==null)return"—";return ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"][Math.round(d/22.5)%16]};
+const waveLabel=m=>{if(m<.25)return"スネ前後";if(m<.45)return"ヒザ";if(m<.7)return"モモ";if(m<.95)return"コシ";if(m<1.3)return"ハラ";if(m<1.7)return"ムネ";if(m<2.1)return"カタ";if(m<2.6)return"アタマ";return"頭オーバー"};
+const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+function score(wind,gust,wave,period){let s=100;if(wind!=null)s-=Math.max(0,wind-2)*7;if(gust!=null)s-=Math.max(0,gust-4)*2.2;if(period!=null)s+=Math.min(8,Math.max(0,period-7)*2);if(wave!=null&&wave<.25)s-=8;return Math.max(20,Math.min(98,Math.round(s)))}
+async function getJson(url){const r=await fetch(url);if(!r.ok)throw Error("予報APIへの接続に失敗しました");return r.json()}
+async function loadSpot(spot){
+ const base="https://api.open-meteo.com/v1/forecast";
+ const marine="https://marine-api.open-meteo.com/v1/marine";
+ const [w,m]=await Promise.all([
+  getJson(`${base}?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,precipitation&timezone=Asia%2FTokyo&forecast_days=7`),
+  getJson(`${marine}?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wave_height,wave_direction,wave_period&timezone=Asia%2FTokyo&forecast_days=7`)
+ ]);
+ return {w:w.hourly,m:m.hourly};
+}
+function nearestIndex(times,date,hour){return times.findIndex(t=>t===`${date}T${String(hour).padStart(2,"0")}:00`)}
+function makeCard(spot,data,date,start){
+ const idx=[0,1,2,3].map(i=>nearestIndex(data.w.time,date,start+i)).filter(i=>i>=0);
+ if(!idx.length)return null;
+ const vals=k=>idx.map(i=>data.w[k]?.[i]).filter(v=>v!=null);
+ const mvals=k=>idx.map(i=>data.m[k]?.[i]).filter(v=>v!=null);
+ const wind=avg(vals("wind_speed_10m")),gust=Math.max(...vals("wind_gusts_10m"),0),direction=avg(vals("wind_direction_10m"));
+ const wave=avg(mvals("wave_height")),period=avg(mvals("wave_period")),waveDir=avg(mvals("wave_direction"));
+ const sc=score(wind,gust,wave,period);
+ const rain=avg(vals("precipitation"))||0;
+ const windText=wind==null?"データなし":`${dirName(direction)} ${wind.toFixed(1)} m/s`;
+ const size=wave==null?"取得できず":waveLabel(wave);
+ return {spot,sc,wind,gust,direction,wave,period,waveDir,rain,size,windText,idx};
+}
+function renderCard(c){
+ if(!c)return `<article class="spot"><b>予報データがありません</b><p class="sub">この日時はAPIの予報対象外の可能性があります。</p></article>`;
+ const condition=c.wind==null?"風データなし":c.wind<3?"弱い風で面が整いやすい可能性":c.wind<5?"風の影響に注意":"風の影響が出る可能性";
+ const pill=c.sc>=75?"良さそう":c.sc>=55?"まずまず":"風に注意";
+ return `<article class="spot">
+  <div class="summary"><strong>${c.spot.name}</strong><span class="pill ${c.sc<60?"warn":""}">${pill}</span></div>
+  <div class="summary"><div><div class="sub">予想サイズ</div><div class="size">${c.size}</div></div><div class="score">${c.sc}<small style="font-size:12px;color:#71838a"> 点</small></div></div>
+  <div class="metrics">
+   <div class="metric"><small>平均風速</small><strong>${c.wind==null?"—":c.wind.toFixed(1)+" m/s"}</strong></div>
+   <div class="metric"><small>最大瞬間風速</small><strong>${c.gust?c.gust.toFixed(1)+" m/s":"—"}</strong></div>
+   <div class="metric"><small>風向</small><strong>${dirName(c.direction)}</strong></div>
+   <div class="metric"><small>波の周期</small><strong>${c.period==null?"—":c.period.toFixed(1)+" 秒"}</strong></div>
+   <div class="metric"><small>うねり向き</small><strong>${dirName(c.waveDir)}</strong></div>
+   <div class="metric"><small>降水量（時間平均）</small><strong>${c.rain.toFixed(1)} mm</strong></div>
+  </div>
+  <div class="sub">${condition}</div>
+  <div class="tide-head"><strong>🌊 潮の情報</strong><span class="pill warn">潮汐データ未接続</span></div>
+  <div class="sub">上げ・下げ／満潮・干潮時刻／潮位は、潮汐データ源を接続後に表示します。</div>
+ </article>`;
+}
+function buildAdvice(cards,date){
+ const sorted=cards.filter(Boolean).sort((a,b)=>b.sc-a.sc),best=sorted[0];
+ if(!best){$("advice").innerHTML="<h2>💡 ワンポイントアドバイス</h2><p>選択日の予報データがありません。別の日付を選んでください。</p>";return}
+ const other=sorted[1];
+ const why=best.wind!=null&&best.wind<3?"風が比較的弱く、面が整いやすい可能性があります。":"風速・波のバランスから、こちらを候補にするのがおすすめです。";
+ $("advice").innerHTML=`<h2>💡 ${jpDate(date)}のワンポイント</h2><div class="best">${best.spot.name}がおすすめ</div><p><b>狙い目の時間帯：</b> ${$("timeSelect").value}:00〜${Number($("timeSelect").value)+3}:00</p><p>${why} 平均風速は${best.wind==null?"不明":best.wind.toFixed(1)+" m/s"}、最大瞬間風速は${best.gust.toFixed(1)} m/s、予想サイズは${best.size}です。</p>${other?`<p>${other.spot.name}との比較では約${Math.abs(best.sc-other.sc)}点の差です。`:""}<p class="notice">※スコアは試作段階の簡易目安です。風向と各ポイントの相性、潮汐、実際の地形特性を十分に検証した正式評価ではありません。</p>`;
+}
+async function refresh(){
+ $("refresh").disabled=true;$("status").textContent="2ポイントの予報を取得中…";
+ try{
+  const results=await Promise.all(spots.map(loadSpot));
+  forecast=Object.fromEntries(spots.map((s,i)=>[s.name,results[i]]));
+  const dates=results[0].w.time.map(t=>t.slice(0,10)).filter((d,i,a)=>a.indexOf(d)===i);
+  const old=$("dateSelect").value;
+  $("dateSelect").innerHTML=dates.map(d=>`<option value="${d}">${jpDate(d)}</option>`).join("");
+  if(dates.includes(old))$("dateSelect").value=old;
+  else {const today=new Date();const day=today.getDay();const offset=(6-day+7)%7;const sat=new Date(today);sat.setDate(today.getDate()+offset);const ds=sat.toLocaleDateString("en-CA");$("dateSelect").value=dates.includes(ds)?ds:dates[0]}
+  render();$("status").textContent=`予報取得完了 · ${dates.length}日分（APIの更新・提供状況に依存）`;
+ }catch(e){$("status").textContent="予報を取得できませんでした。通信環境を確認して再度お試しください。";$("spots").innerHTML=`<article class="spot">${e.message}</article>`}
+ finally{$("refresh").disabled=false}
+}
+function render(){
+ const date=$("dateSelect").value,start=Number($("timeSelect").value);
+ $("selectedDate").textContent=jpDate(date);
+ const cards=spots.map(s=>makeCard(s,forecast[s.name],date,start));
+ $("spots").innerHTML=cards.map(renderCard).join("");
+ buildAdvice(cards,date);
+}
+$("refresh").onclick=refresh;$("dateSelect").onchange=render;$("timeSelect").onchange=render;
+$("weekend").onclick=()=>{const opts=[...$("dateSelect").options];const sat=opts.find(o=>new Date(o.value+"T12:00:00").getDay()===6);if(sat){$("dateSelect").value=sat.value;render()}else $("status").textContent="取得期間内に土曜日がありません。日付を選択してください。"};
+$("saveEmail").onclick=()=>{const e=$("email").value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){$("mailStatus").textContent="メールアドレスを確認してください。";return}localStorage.setItem("surfChooserEmail",e);$("mailStatus").textContent="このブラウザに保存しました。自動配信はまだ有効ではありません。"};
+$("email").value=localStorage.getItem("surfChooserEmail")||"";
+refresh();
+</script>
+</body></html>
