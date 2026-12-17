@@ -81,11 +81,13 @@ footer{font-size:12px;color:var(--muted);padding:18px 0 0}
 
   <section class="panel">
     <h3>8:00〜16:00 時間別コンディション</h3>
-    <div class="sub" style="margin-bottom:8px">飯岡・信号下と平井海岸の予報を、同じ時刻で横並びに比較できます。</div>
-    <div class="tablewrap"><table><thead>
-      <tr><th rowspan="2">時刻</th><th colspan="5">飯岡・信号下</th><th colspan="5">平井海岸</th></tr>
-      <tr><th>風向</th><th>風速</th><th>瞬間風速</th><th>波高</th><th>周期</th><th>風向</th><th>風速</th><th>瞬間風速</th><th>波高</th><th>周期</th></tr>
-    </thead><tbody id="hourly"><tr><td colspan="11">予報取得待ち</td></tr></tbody></table></div>
+    <div class="sub" style="margin-bottom:12px">海岸ごとに分けて表示します。両方とも同じ時刻の予報です。</div>
+    <h4 style="margin:12px 0 6px">飯岡・信号下</h4>
+    <div class="tablewrap"><table><thead><tr><th>時刻</th><th>風向</th><th>風速</th><th>瞬間風速</th><th>波高</th><th>周期</th></tr></thead>
+    <tbody id="hourly-i"><tr><td colspan="6">予報取得待ち</td></tr></tbody></table></div>
+    <h4 style="margin:18px 0 6px">平井海岸</h4>
+    <div class="tablewrap"><table><thead><tr><th>時刻</th><th>風向</th><th>風速</th><th>瞬間風速</th><th>波高</th><th>周期</th></tr></thead>
+    <tbody id="hourly-h"><tr><td colspan="6">予報取得待ち</td></tr></tbody></table></div>
   </section>
 
   <section class="notice">
@@ -201,8 +203,17 @@ function render(){
  setSpot("i",di,si);setSpot("h",dh,sh);
  const winner=si.score==null||sh.score==null?"予報データが不足しているため比較できません。":si.score===sh.score?"両ポイントはほぼ同評価です。風の変化と現地の波を確認して選んでください。":si.score>sh.score?"飯岡・信号下が優勢です。":"平井海岸が優勢です。";
  $("recommendation").textContent=winner+" 評価対象は8:00〜16:00。朝の時間帯だけでなく、日中の風の変化も確認してください。";
- const rows=di.hours.map((x,j)=>{const y=dh.hours[j]||{};return `<tr><td>${x.time.slice(11,16)}</td><td>${windText(x.windDir)} / ${windText(y.windDir)}</td><td>${fmt(x.wind)} / ${fmt(y.wind)}</td><td>${fmt(x.gust)} / ${fmt(y.gust)}</td><td>${fmt(x.wave)} / ${fmt(y.wave)}</td><td>${fmt(x.period)} / ${fmt(y.period)}</td></tr>`;}).join("");
- $("hourly").innerHTML=rows||'<tr><td colspan="6">選択日の8〜16時のデータがありません。</td></tr>';
+ const makeHourlyRows=hours=>hours.map(x=>`<tr>
+   <td>${x.time.slice(11,16)}</td>
+   <td>${windText(x.windDir)}</td>
+   <td>${fmt(x.wind)} m/s</td>
+   <td>${fmt(x.gust)} m/s</td>
+   <td>${fmt(x.wave)} m</td>
+   <td>${fmt(x.period)} 秒</td>
+ </tr>`).join("");
+ const noData='<tr><td colspan="6">選択日の8〜16時のデータがありません。</td></tr>';
+ $("hourly-i").innerHTML=makeHourlyRows(di.hours)||noData;
+ $("hourly-h").innerHTML=makeHourlyRows(dh.hours)||noData;
 }
 function fmt(v){return v==null?"—":Number(v).toFixed(1);}
 $("refresh").addEventListener("click",load);$("date").addEventListener("change",render);load();
