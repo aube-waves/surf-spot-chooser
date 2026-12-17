@@ -30,7 +30,7 @@ button{background:var(--navy);color:white;border:0;font-weight:650;cursor:pointe
 .spot{padding:18px;overflow:hidden}.spot h2{margin:0;font-size:21px}.sub{font-size:13px;color:var(--muted)}
 .scoreline{display:flex;align-items:center;gap:14px;margin:16px 0}
 .score{font-size:48px;font-weight:800;line-height:1;color:var(--navy)}.score small{font-size:15px;font-weight:600;color:var(--muted)}
-.badge{border-radius:999px;padding:5px 10px;background:#e0f2fe;color:#075985;font-size:13px;font-weight:700}
+.badge{border-radius:999px;padding:5px 10px;background:#e0f2fe;color:#075985;font-size:13px;font-weight:700}.size-inline{display:flex;flex-direction:column;gap:1px;margin-left:2px}.size-inline small{font-size:11px;color:var(--muted)}.size-inline b{font-size:18px;color:var(--ink);white-space:nowrap}
 .meter{height:9px;background:#e8eef3;border-radius:99px;overflow:hidden;margin:10px 0 15px}.meter span{display:block;height:100%;background:linear-gradient(90deg,#0e7490,#2dd4bf);width:0}
 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .metric{background:#f7fafc;border-radius:11px;padding:10px}.metric b{display:block;font-size:18px}.metric small{color:var(--muted);font-size:12px}
@@ -57,29 +57,29 @@ footer{font-size:12px;color:var(--muted);padding:18px 0 0}
   <section class="grid">
     <article class="spot">
       <h2>飯岡・信号下</h2><div class="sub">北東〜北を優先／南・西寄りは厳しく評価</div>
-      <div class="scoreline"><div class="score" id="score-i">--<small> / 100</small></div><span class="badge" id="rank-i">計算待ち</span></div>
+      <div class="scoreline"><div class="score" id="score-i">--<small> / 100</small></div><span class="badge" id="rank-i">計算待ち</span><div class="size-inline"><small>波サイズ</small><b id="size-i">--</b></div></div>
       <div class="meter"><span id="bar-i"></span></div>
       <div class="metrics">
-        <div class="metric"><small>波サイズ目安</small><b id="size-i">--</b></div>
         <div class="metric"><small>主な風向</small><b id="dir-i">--</b></div>
         <div class="metric"><small>波高</small><b id="wave-i">--</b></div>
         <div class="metric"><small>8〜16時の平均風</small><b id="wind-i">--</b></div>
         <div class="metric"><small>天気</small><b id="weather-i">--</b></div>
         <div class="metric"><small>ショート向け波質</small><b id="quality-i">--</b></div>
+        <div class="metric"><small>満潮・干潮（予測目安）</small><b id="tide-i">取得中…</b></div>
       </div>
       <div class="advice" id="advice-i">予報取得後に評価します。</div>
     </article>
     <article class="spot">
       <h2>平井海岸</h2><div class="sub">飯岡と真逆の風向きを優先（南西〜南寄り）</div>
-      <div class="scoreline"><div class="score" id="score-h">--<small> / 100</small></div><span class="badge" id="rank-h">計算待ち</span></div>
+      <div class="scoreline"><div class="score" id="score-h">--<small> / 100</small></div><span class="badge" id="rank-h">計算待ち</span><div class="size-inline"><small>波サイズ</small><b id="size-h">--</b></div></div>
       <div class="meter"><span id="bar-h"></span></div>
       <div class="metrics">
-        <div class="metric"><small>波サイズ目安</small><b id="size-h">--</b></div>
         <div class="metric"><small>主な風向</small><b id="dir-h">--</b></div>
         <div class="metric"><small>波高</small><b id="wave-h">--</b></div>
         <div class="metric"><small>8〜16時の平均風</small><b id="wind-h">--</b></div>
         <div class="metric"><small>天気</small><b id="weather-h">--</b></div>
         <div class="metric"><small>ショート向け波質</small><b id="quality-h">--</b></div>
+        <div class="metric"><small>満潮・干潮（予測目安）</small><b id="tide-h">取得中…</b></div>
       </div>
       <div class="advice" id="advice-h">予報取得後に評価します。</div>
     </article>
@@ -123,7 +123,7 @@ const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const compass=d=>dirs[((Math.round(((d%360)+360)%360/22.5))%16)];
 function rank(s){return s>=90?"◎ エクセレント":s>=70?"○ 大満足":s>=35?"△ まずまず":s>=10?"▽ 厳しめ":"× 厳しい";}
-function surfSize(m){if(m==null)return"不明"; if(m<.35)return"スネ目安";if(m<.55)return"ヒザ目安";if(m<.8)return"モモ目安";if(m<1.05)return"コシ目安";if(m<1.35)return"ハラ目安";if(m<1.7)return"ムネ目安";if(m<2.1)return"カタ目安";if(m<2.6)return"アタマ目安";return"オーバーヘッド目安";}
+function surfSize(m){if(m==null)return"不明"; if(m<.35)return"スネ";if(m<.55)return"ヒザ";if(m<.8)return"モモ";if(m<1.05)return"コシ";if(m<1.35)return"ハラ";if(m<1.7)return"ムネ";if(m<2.1)return"カタ";if(m<2.6)return"アタマ";return"オーバーヘッド";}
 function windScore(speed,gust,dir,idx){
  if(speed==null||speed<=1||dir==null)return null;
  const dfit=fit[idx][Math.round((((dir%360)+360)%360)/22.5)%16];
@@ -190,12 +190,12 @@ function setSpot(idx,d,s){
  $("quality-"+suffix).textContent=s.shortboard==null?"判定不可":Math.round(s.shortboard*100)+" / 100";
  const tips=[];
  if(s.wind!=null)tips.push(s.wind>.8?"風の相性は比較的良好":s.wind>.55?"風向き・風速に注意":"風の影響が大きそう");
- if(s.shortboard!=null)tips.push("波のパワー期待値："+(s.shortboard>.7?"高め":s.shortboard>.45?"中程度":"控えめ"));
- $("advice-"+suffix).textContent=tips.join("。")+"。波の掘れ方は予報値だけでは判定できません。";
+ if(s.shortboard!=null)tips.push("波高と周期から見た波のパワー目安："+(s.shortboard>.7?"高め":s.shortboard>.45?"中程度":"控えめ"));
+ $("advice-"+suffix).textContent=tips.join("。")+"。";
 }
 async function fetchSpot(spot){
  const weather=`https://api.open-meteo.com/v1/forecast?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,temperature_2m&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=7`;
- const marine=`https://marine-api.open-meteo.com/v1/marine?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wave_height,wave_direction,wave_period,swell_wave_direction&timezone=Asia%2FTokyo&forecast_days=7`;
+ const marine=`https://marine-api.open-meteo.com/v1/marine?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wave_height,wave_direction,wave_period,swell_wave_direction,sea_level_height_msl&timezone=Asia%2FTokyo&forecast_days=7`;
  const [wr,mr]=await Promise.all([fetch(weather),fetch(marine)]);
  if(!wr.ok||!mr.ok)throw new Error("予報APIに接続できませんでした");
  const w=await wr.json(),m=await mr.json();
@@ -205,7 +205,7 @@ async function fetchSpot(spot){
   const t=w.hourly.time[j];
   map[t]={time:t,wind:w.hourly.wind_speed_10m[j],windDir:w.hourly.wind_direction_10m[j],gust:w.hourly.wind_gusts_10m[j],weatherCode:w.hourly.weather_code?.[j]??null,temperature:w.hourly.temperature_2m?.[j]??null};
  }
- (m.hourly.time||[]).forEach((t,j)=>{if(map[t]){map[t].wave=m.hourly.wave_height?.[j]??null;map[t].waveDir=m.hourly.wave_direction?.[j]??null;map[t].period=m.hourly.wave_period?.[j]??null;map[t].swellDir=m.hourly.swell_wave_direction?.[j]??null;}});
+ (m.hourly.time||[]).forEach((t,j)=>{if(map[t]){map[t].wave=m.hourly.wave_height?.[j]??null;map[t].waveDir=m.hourly.wave_direction?.[j]??null;map[t].period=m.hourly.wave_period?.[j]??null;map[t].swellDir=m.hourly.swell_wave_direction?.[j]??null;map[t].seaLevel=m.hourly.sea_level_height_msl?.[j]??null;}});
  return Object.values(map);
 }
 let cache={};
@@ -229,6 +229,7 @@ function render(){
  const di={hours:choose(cache.i)},dh={hours:choose(cache.h)};
  const si=scoreSpot(di,"i"),sh=scoreSpot(dh,"h");
  setSpot("i",di,si);setSpot("h",dh,sh);
+ $("tide-i").innerHTML=tideTimes(cache.i,date);$("tide-h").innerHTML=tideTimes(cache.h,date);
  const dateLabel=new Date(date+"T12:00:00+09:00").toLocaleDateString("ja-JP",{month:"numeric",day:"numeric",weekday:"short"});
  $("recommend-title").textContent=dateLabel+"のおすすめ";
  const bestWindow=(data,idx)=>{
@@ -274,6 +275,21 @@ function render(){
  const noData='<tr><td colspan="5">選択日の8〜16時のデータがありません。</td></tr>';
  $("hourly-i").innerHTML=makeHourlyRows(di.hours)||noData;
  $("hourly-h").innerHTML=makeHourlyRows(dh.hours)||noData;
+}
+function tideTimes(allHours,date){
+ const values=allHours.map((x,index)=>({index,time:x.time,value:x.seaLevel}))
+  .filter(x=>x.value!=null&&x.time);
+ if(values.length<3)return "予報データなし";
+ const highs=[],lows=[];
+ for(let j=1;j<values.length-1;j++){
+  const prev=values[j-1].value,cur=values[j].value,next=values[j+1].value;
+  if(cur>prev&&cur>=next)highs.push(values[j]);
+  if(cur<prev&&cur<=next)lows.push(values[j]);
+ }
+ const onDate=list=>list.filter(x=>x.time.startsWith(date))
+  .map(x=>x.time.slice(11,16));
+ const high=onDate(highs),low=onDate(lows);
+ return "満潮 "+(high.length?high.join("・"):"—")+"<br>干潮 "+(low.length?low.join("・"):"—");
 }
 function fmt(v){return v==null?"—":Number(v).toFixed(1);}
 $("refresh").addEventListener("click",load);$("date").addEventListener("change",render);load();
