@@ -81,7 +81,11 @@ footer{font-size:12px;color:var(--muted);padding:18px 0 0}
 
   <section class="panel">
     <h3>8:00〜16:00 時間別コンディション</h3>
-    <div class="tablewrap"><table><thead><tr><th>時刻</th><th>風向</th><th>風速</th><th>瞬間風速</th><th>波高</th><th>周期</th></tr></thead><tbody id="hourly"><tr><td colspan="6">予報取得待ち</td></tr></tbody></table></div>
+    <div class="sub" style="margin-bottom:8px">飯岡・信号下と平井海岸の予報を、同じ時刻で横並びに比較できます。</div>
+    <div class="tablewrap"><table><thead>
+      <tr><th rowspan="2">時刻</th><th colspan="5">飯岡・信号下</th><th colspan="5">平井海岸</th></tr>
+      <tr><th>風向</th><th>風速</th><th>瞬間風速</th><th>波高</th><th>周期</th><th>風向</th><th>風速</th><th>瞬間風速</th><th>波高</th><th>周期</th></tr>
+    </thead><tbody id="hourly"><tr><td colspan="11">予報取得待ち</td></tr></tbody></table></div>
   </section>
 
   <section class="notice">
