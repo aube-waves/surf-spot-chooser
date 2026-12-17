@@ -30,7 +30,7 @@ button{background:var(--navy);color:white;border:0;font-weight:650;cursor:pointe
 .spot{padding:18px;overflow:hidden}.spot h2{margin:0;font-size:21px}.sub{font-size:13px;color:var(--muted)}
 .scoreline{display:flex;align-items:center;gap:14px;margin:16px 0}
 .score{font-size:48px;font-weight:800;line-height:1;color:var(--navy)}.score small{font-size:15px;font-weight:600;color:var(--muted)}
-.badge{border-radius:999px;padding:5px 10px;background:#e0f2fe;color:#075985;font-size:13px;font-weight:700}.size-inline{display:flex;flex-direction:column;gap:1px;margin-left:2px}.size-inline small{font-size:11px;color:var(--muted)}.size-inline b{font-size:18px;color:var(--ink);white-space:nowrap}
+.badge{border-radius:999px;padding:5px 10px;background:#e0f2fe;color:#075985;font-size:13px;font-weight:700}.size-inline{display:flex;flex-direction:column;gap:1px;margin-left:2px}.size-inline small{font-size:11px;color:var(--muted)}.size-inline b{font-size:18px;color:var(--ink);white-space:nowrap}.wind-inline{display:flex;flex-direction:column;gap:1px;margin-left:8px}.wind-inline small{font-size:11px;color:var(--muted)}.wind-inline b{font-size:18px;color:var(--ink);white-space:nowrap}
 .meter{height:9px;background:#e8eef3;border-radius:99px;overflow:hidden;margin:10px 0 15px}.meter span{display:block;height:100%;background:linear-gradient(90deg,#0e7490,#2dd4bf);width:0}
 .metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .metric{background:#f7fafc;border-radius:11px;padding:10px}.metric b{display:block;font-size:18px}.metric small{color:var(--muted);font-size:12px}
@@ -57,29 +57,29 @@ footer{font-size:12px;color:var(--muted);padding:18px 0 0}
   <section class="grid">
     <article class="spot">
       <h2>飯岡・信号下</h2><div class="sub">北東〜北を優先／南・西寄りは厳しく評価</div>
-      <div class="scoreline"><div class="score" id="score-i">--<small> / 100</small></div><span class="badge" id="rank-i">計算待ち</span><div class="size-inline"><small>波サイズ</small><b id="size-i">--</b></div></div>
+      <div class="scoreline"><div class="score" id="score-i">--<small> / 100</small></div><span class="badge" id="rank-i">計算待ち</span><div class="size-inline"><small>波サイズ</small><b id="size-i">--</b></div><div class="wind-inline"><small>主な風向き</small><b id="main-dir-i">--</b></div></div>
       <div class="meter"><span id="bar-i"></span></div>
       <div class="metrics">
-        <div class="metric"><small>主な風向</small><b id="dir-i">--</b></div>
+        <div class="metric"><small>天気</small><b id="weather-i">--</b></div>
+        <div class="metric"><small>水温（海面水温）</small><b id="sst-i">--</b></div>
+        <div class="metric"><small>満潮・干潮（予測目安）</small><b id="tide-i">取得中…</b></div>
         <div class="metric"><small>波高</small><b id="wave-i">--</b></div>
         <div class="metric"><small>8〜16時の平均風</small><b id="wind-i">--</b></div>
-        <div class="metric"><small>天気</small><b id="weather-i">--</b></div>
         <div class="metric"><small>ショート向け波質</small><b id="quality-i">--</b></div>
-        <div class="metric"><small>満潮・干潮（予測目安）</small><b id="tide-i">取得中…</b></div>
       </div>
       <div class="advice" id="advice-i">予報取得後に評価します。</div>
     </article>
     <article class="spot">
       <h2>平井海岸</h2><div class="sub">飯岡と真逆の風向きを優先（南西〜南寄り）</div>
-      <div class="scoreline"><div class="score" id="score-h">--<small> / 100</small></div><span class="badge" id="rank-h">計算待ち</span><div class="size-inline"><small>波サイズ</small><b id="size-h">--</b></div></div>
+      <div class="scoreline"><div class="score" id="score-h">--<small> / 100</small></div><span class="badge" id="rank-h">計算待ち</span><div class="size-inline"><small>波サイズ</small><b id="size-h">--</b></div><div class="wind-inline"><small>主な風向き</small><b id="main-dir-h">--</b></div></div>
       <div class="meter"><span id="bar-h"></span></div>
       <div class="metrics">
-        <div class="metric"><small>主な風向</small><b id="dir-h">--</b></div>
+        <div class="metric"><small>天気</small><b id="weather-h">--</b></div>
+        <div class="metric"><small>水温（海面水温）</small><b id="sst-h">--</b></div>
+        <div class="metric"><small>満潮・干潮（予測目安）</small><b id="tide-h">取得中…</b></div>
         <div class="metric"><small>波高</small><b id="wave-h">--</b></div>
         <div class="metric"><small>8〜16時の平均風</small><b id="wind-h">--</b></div>
-        <div class="metric"><small>天気</small><b id="weather-h">--</b></div>
         <div class="metric"><small>ショート向け波質</small><b id="quality-h">--</b></div>
-        <div class="metric"><small>満潮・干潮（予測目安）</small><b id="tide-h">取得中…</b></div>
       </div>
       <div class="advice" id="advice-h">予報取得後に評価します。</div>
     </article>
@@ -102,8 +102,8 @@ footer{font-size:12px;color:var(--muted);padding:18px 0 0}
 
   <section class="notice">
     <strong>採点の考え方（中級者・ショートボード基準）</strong><br>
-    風55点／波サイズ20点／周期10点／波向き5点／ショートボード向け波質10点を基本に、取得できた項目の重みを100点に換算します。風速1m/s以下の時間は風向きに関係なく風を採点対象外とし、波サイズなど風以外の項目で評価します。風は8:00〜16:00だけを評価します。<br><br>
-    <strong>大切な注意：</strong>波高は沖合の有義波高予報で、サーファーが見る波のフェイスサイズそのものではありません。サイズ表示は参考換算です。波の「掘れ方」は通常の数値予報だけでは直接判定できないため、波高・周期からのパワー目安と、ポイントごとの好みを反映した暫定評価です。潮汐データは未連携のため、潮の5点は採点から除外し、取得できた項目の重みを100点に換算しています。
+    風55点／波サイズ20点／周期10点／波向き5点／ショートボード向け波質10点を基本に、取得できた項目の重みを100点に換算します。風速1m/s以下の時間は風向きに関係なく風を採点対象外とします。うねりと風波を分け、風波の割合が高い場合は面が乱れる可能性を減点します。強風かつポイントに合わない風向きが重なる場合は、波サイズが大きくても点数に上限を設けます。20点以下は「× きびしい」と表示します。<br><br>
+    <strong>大切な注意：</strong>波高は沖合の有義波高予報で、サーファーが見る波のフェイスサイズそのものではありません。サイズ表示は参考換算です。うねり・風波・水温はモデル予報であり、沿岸の実測値とは差が出ることがあります。水温は海面水温の予測値です。潮汐もモデル推定のため、特に海岸近くでは誤差があります。
   </section>
   <footer>予報：Open-Meteo Weather API / Marine API。予報値は更新・変更されます。海況の最終判断は現地情報・ライブカメラ等でも確認してください。</footer>
 </main>
@@ -116,46 +116,69 @@ const dirs=["北","北北東","北東","東北東","東","東南東","南東","�
 // 気象庁式の風向。飯岡は北東〜北を優先し、南・西寄りは厳しく評価。
 const fit={
  i:[.80,1,1,.70,.40,.20,.08,.05,.05,.05,.05,.05,.05,.20,.40,.60],
- h:[.05,.20,.40,.60,.80,.68,.55,.48,.80,1,1,.70,.40,.20,.08,.05]
+ h:[.05,.05,.05,.05,.80,1,1,.70,.40,.20,.08,.05,.05,.05,.05,.20]
 };
 const $=id=>document.getElementById(id);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const compass=d=>dirs[((Math.round(((d%360)+360)%360/22.5))%16)];
-function rank(s){return s>=90?"◎ エクセレント":s>=70?"○ 大満足":s>=35?"△ まずまず":s>=10?"▽ 厳しめ":"× 厳しい";}
+function rank(s){return s>=90?"◎ エクセレント":s>=70?"○ 大満足":s>=35?"△ まずまず":s>=21?"▽ 厳しめ":"× きびしい";}
 function surfSize(m){if(m==null)return"不明"; if(m<.35)return"スネ";if(m<.55)return"ヒザ";if(m<.8)return"モモ";if(m<1.05)return"コシ";if(m<1.35)return"ハラ";if(m<1.7)return"ムネ";if(m<2.1)return"カタ";if(m<2.6)return"アタマ";return"オーバーヘッド";}
 function windScore(speed,gust,dir,idx){
  if(speed==null||speed<=1||dir==null)return null;
  const dfit=fit[idx][Math.round((((dir%360)+360)%360)/22.5)%16];
  let score=dfit;
- if(speed>=5){score*=dfit<.45?.42:.72;score*=clamp(1-(speed-5)*.055,.68,1);}
+ if(speed>=7){score*=dfit<.45?.12:.42;}
+ else if(speed>=6){score*=dfit<.45?.22:.55;}
+ else if(speed>=5){score*=dfit<.45?.38:.68;}
  else if(speed>=2)score*=clamp(1-(speed-2)*.035,.88,1);
- if(gust!=null){const excess=Math.max(0,gust-speed-2);score*=clamp(1-excess*.07,.65,1);}
+ if(gust!=null){
+  const excess=Math.max(0,gust-speed-1.5);
+  score*=clamp(1-excess*.10,.45,1);
+ }
  return clamp(score,0,1);
 }
 function scoreSpot(data,idx){
  const ws=data.hours.map(x=>windScore(x.wind,x.gust,x.windDir,idx)).filter(x=>x!=null);
  const wind=avg(ws);
- const waves=data.hours.map(x=>x.wave).filter(x=>x!=null), periods=data.hours.map(x=>x.period).filter(x=>x!=null);
+ const waves=data.hours.map(x=>x.wave).filter(x=>x!=null);
+ const periods=data.hours.map(x=>x.swellPeriod??x.period).filter(x=>x!=null);
  const wave=avg(waves), period=avg(periods);
- // 中級ショート向けの暫定評価。サイズ・周期は「パワーの期待値」であり、掘れ方を直接観測した値ではない。
- // スネ〜モモは控えめ、モモ〜ハラはファン、ムネ〜カタを最高評価。
- // アタマ以上はハード。周期8秒未満なら追加で減点。
+ const swell=avg(data.hours.map(x=>x.swellWave).filter(x=>x!=null));
+ const windWave=avg(data.hours.map(x=>x.windWave).filter(x=>x!=null));
+ const windSpeeds=data.hours.map(x=>x.wind).filter(x=>x!=null);
+ const gusts=data.hours.map(x=>x.gust).filter(x=>x!=null);
+ const avgWind=avg(windSpeeds),avgGust=avg(gusts);
+ const fits=data.hours.map(x=>{
+  if(x.wind==null||x.windDir==null)return null;
+  return fit[idx][Math.round((((x.windDir%360)+360)%360)/22.5)%16];
+ }).filter(x=>x!=null);
+ const avgFit=avg(fits);
+ // 波サイズは総波高、周期・パワーはうねり成分を優先。
  const sizeScore=wave==null?null:(wave<.8?.42:wave<1.35?.78:wave<2.1?1:wave<2.6?.68:.42);
  const headShortPenalty=(wave!=null&&wave>=2.1&&period!=null&&period<8)?clamp((8-period)*.10,0,.30):0;
  const periodScore=period==null?null:clamp((period-5)/7,0,1);
  const swellDir=avg(data.hours.map(x=>x.swellDir).filter(x=>x!=null));
- const waveDirScore=swellDir==null?null:.65; // 各ポイントのうねりの許容方向は実測検証前の中立仮値
- const power=wave==null||period==null?null:clamp((wave*period-2)/15,0,1);
- // 好みの反映：飯岡は掘れ方・パワーを好む。平井の厚く長い波はショート適性を控えめに仮置き。
- const shortboard=power==null?null:clamp(power*.65+(idx==="i"?.35:.18),0,1);
- const adjustedSize=sizeScore==null?null:clamp(sizeScore-headShortPenalty,0,1);
+ const waveDirScore=swellDir==null?null:.65;
+ const swellPower=swell!=null&&period!=null?swell*period:(wave!=null&&period!=null?wave*period:null);
+ const power=swellPower==null?null:clamp((swellPower-2)/15,0,1);
+ const windWaveRatio=(swell!=null&&windWave!=null&&swell+windWave>.05)?windWave/(swell+windWave):null;
+ const textureFactor=windWaveRatio==null?1:clamp(1-windWaveRatio*.45,.55,1);
+ const shortboard=power==null?null:clamp((power*.65+(idx==="i"?.35:.18))*textureFactor,0,1);
+ const adjustedSize=sizeScore==null?null:clamp((sizeScore-headShortPenalty)*textureFactor,0,1);
  const components=[{v:wind,w:55},{v:adjustedSize,w:20},{v:periodScore,w:10},{v:waveDirScore,w:5},{v:shortboard,w:10}];
  const available=components.filter(c=>c.v!=null);
  const total=available.reduce((s,c)=>s+c.v*c.w,0);
  const weight=available.reduce((s,c)=>s+c.w,0);
- const score=weight?Math.round(total/weight*100):null;
- return {score,wind,sizeScore,periodScore,shortboard,wave,period,weight};
+ let score=weight?Math.round(total/weight*100):null;
+ // 強風かつポイントに合わない風向きは、波サイズがあっても「ノーサーフ寄り」。
+ if(score!=null&&avgWind!=null&&avgFit!=null){
+  if(avgWind>=6&&avgFit<.45)score=Math.min(score,18);
+  else if(avgWind>=7.5&&avgFit<.60)score=Math.min(score,20);
+  else if(avgWind>=8.5)score=Math.min(score,20);
+  else if(avgWind>=6.5&&avgFit<.60)score=Math.min(score,28);
+ }
+ return {score,wind,sizeScore,periodScore,shortboard,wave,period,weight,avgWind,avgGust,avgFit,swell,windWave,windWaveRatio};
 }
 function weatherText(code){
  if(code==null)return "不明";
@@ -186,16 +209,22 @@ function setSpot(idx,d,s){
  const temps=d.hours.map(x=>x.temperature).filter(x=>x!=null);
  $("weather-"+suffix).textContent=(weatherText(commonCode))+(temps.length?" / "+avg(temps).toFixed(0)+"℃":"");
  const dirs2=d.hours.map(x=>x.windDir).filter(x=>x!=null);
- $("dir-"+suffix).textContent=dirs2.length?windText(avg(dirs2)):"不明";
+ const dirCounts={};
+ dirs2.forEach(deg=>{const label=windText(deg);dirCounts[label]=(dirCounts[label]||0)+1;});
+ const mainDir=Object.keys(dirCounts).sort((a,b)=>dirCounts[b]-dirCounts[a])[0]||"不明";
+ $("main-dir-"+suffix).textContent=mainDir;
  $("quality-"+suffix).textContent=s.shortboard==null?"判定不可":Math.round(s.shortboard*100)+" / 100";
+ const sst=d.hours.map(x=>x.sst).filter(x=>x!=null);$("sst-"+suffix).textContent=sst.length?avg(sst).toFixed(1)+"℃":"データなし";
  const tips=[];
- if(s.wind!=null)tips.push(s.wind>.8?"風の相性は比較的良好":s.wind>.55?"風向き・風速に注意":"風の影響が大きそう");
+ if(s.avgWind!=null&&s.avgFit!=null&&s.avgWind>=6&&s.avgFit<.45)tips.push("強風と相性の悪い風向きが重なり、サーフィンはかなり厳しい予報");
+ else if(s.wind!=null)tips.push(s.wind>.8?"風の相性は比較的良好":s.wind>.55?"風向き・風速に注意":"風の影響が大きそう");
+ if(s.windWaveRatio!=null&&s.windWaveRatio>.45)tips.push("風波の割合が高く、面が乱れる可能性");
  if(s.shortboard!=null)tips.push("波高と周期から見た波のパワー目安："+(s.shortboard>.7?"高め":s.shortboard>.45?"中程度":"控えめ"));
  $("advice-"+suffix).textContent=tips.join("。")+"。";
 }
 async function fetchSpot(spot){
  const weather=`https://api.open-meteo.com/v1/forecast?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,temperature_2m&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=7`;
- const marine=`https://marine-api.open-meteo.com/v1/marine?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wave_height,wave_direction,wave_period,swell_wave_direction,sea_level_height_msl&timezone=Asia%2FTokyo&forecast_days=7`;
+ const marine=`https://marine-api.open-meteo.com/v1/marine?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wave_height,wave_direction,wave_period,wave_peak_period,wind_wave_height,wind_wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,sea_level_height_msl,sea_surface_temperature&timezone=Asia%2FTokyo&forecast_days=7`;
  const [wr,mr]=await Promise.all([fetch(weather),fetch(marine)]);
  if(!wr.ok||!mr.ok)throw new Error("予報APIに接続できませんでした");
  const w=await wr.json(),m=await mr.json();
@@ -205,7 +234,7 @@ async function fetchSpot(spot){
   const t=w.hourly.time[j];
   map[t]={time:t,wind:w.hourly.wind_speed_10m[j],windDir:w.hourly.wind_direction_10m[j],gust:w.hourly.wind_gusts_10m[j],weatherCode:w.hourly.weather_code?.[j]??null,temperature:w.hourly.temperature_2m?.[j]??null};
  }
- (m.hourly.time||[]).forEach((t,j)=>{if(map[t]){map[t].wave=m.hourly.wave_height?.[j]??null;map[t].waveDir=m.hourly.wave_direction?.[j]??null;map[t].period=m.hourly.wave_period?.[j]??null;map[t].swellDir=m.hourly.swell_wave_direction?.[j]??null;map[t].seaLevel=m.hourly.sea_level_height_msl?.[j]??null;}});
+ (m.hourly.time||[]).forEach((t,j)=>{if(map[t]){map[t].wave=m.hourly.wave_height?.[j]??null;map[t].waveDir=m.hourly.wave_direction?.[j]??null;map[t].period=m.hourly.wave_period?.[j]??null;map[t].swellDir=m.hourly.swell_wave_direction?.[j]??null;map[t].swellWave=m.hourly.swell_wave_height?.[j]??null;map[t].swellPeriod=m.hourly.swell_wave_period?.[j]??null;map[t].windWave=m.hourly.wind_wave_height?.[j]??null;map[t].windWavePeriod=m.hourly.wind_wave_period?.[j]??null;map[t].seaLevel=m.hourly.sea_level_height_msl?.[j]??null;map[t].sst=m.hourly.sea_surface_temperature?.[j]??null;}});
  return Object.values(map);
 }
 let cache={};
@@ -252,10 +281,13 @@ function render(){
  };
  const bi=bestWindow(di,"i"),bh=bestWindow(dh,"h");
  let recommendation;
- if(!bi&&!bh){
+ if(si.score!=null&&si.score<=20&&sh.score!=null&&sh.score<=20){
+  recommendation="飯岡・信号下、平井海岸ともに20点以下の予報です。今日は両ポイントとも無理せず、ノーサーフ寄りの判断をおすすめします。";
+ }else if(!bi&&!bh){
   recommendation="風の予報データが不足しているため、おすすめの時間帯を判定できません。";
  }else{
-  const pick=!bh||(bi&&bi.score>=bh.score)?{name:"飯岡・信号下",window:bi}:{name:"平井海岸",window:bh};
+  const viableI=si.score==null||si.score>20,viableH=sh.score==null||sh.score>20;
+  const pick=viableI&&!viableH?{name:"飯岡・信号下",window:bi}:viableH&&!viableI?{name:"平井海岸",window:bh}:(!bh||(bi&&bi.score>=bh.score))?{name:"飯岡・信号下",window:bi}:{name:"平井海岸",window:bh};
   const w=pick.window;
   const time=`${String(w.start).padStart(2,"0")}:00〜${String(w.end).padStart(2,"0")}:00ごろ`;
   const windDirs=[...new Set(w.items.map(x=>x.item.windDir==null?null:windText(x.item.windDir)).filter(Boolean))].join("〜");
