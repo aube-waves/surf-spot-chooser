@@ -217,10 +217,10 @@ function setSpot(idx,d,s){
  const sst=d.hours.map(x=>x.sst).filter(x=>x!=null);$("sst-"+suffix).textContent=sst.length?avg(sst).toFixed(1)+"℃":"データなし";
  const tips=[];
  if(s.avgWind!=null&&s.avgFit!=null&&s.avgWind>=6&&s.avgFit<.45)tips.push("強風と相性の悪い風向きが重なり、サーフィンはかなり厳しい予報");
- else if(s.wind!=null)tips.push(s.wind>.8?"風の相性は比較的良好":s.wind>.55?"風向き・風速に注意":"風の影響が大きそう");
+ else if(s.wind!=null&&s.avgWind!=null&&s.avgWind>=4)tips.push(s.wind>.8?"風の相性は比較的良好":s.wind>.55?"風向き・風速に注意":"風の影響が大きそう");
  if(s.windWaveRatio!=null&&s.windWaveRatio>.45)tips.push("風波の割合が高く、面が乱れる可能性");
  if(s.shortboard!=null)tips.push("波高と周期から見た波のパワー目安："+(s.shortboard>.7?"高め":s.shortboard>.45?"中程度":"控えめ"));
- $("advice-"+suffix).textContent=tips.join("。")+"。";
+ $("advice-"+suffix).textContent=tips.length?tips.join("。")+"。":(s.avgWind!=null&&s.avgWind<4?"風は弱く、風の影響は小さそう":"");
 }
 async function fetchSpot(spot){
  const weather=`https://api.open-meteo.com/v1/forecast?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,temperature_2m&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=7`;
