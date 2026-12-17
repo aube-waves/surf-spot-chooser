@@ -51,10 +51,10 @@ footer{font-size:12px;color:var(--muted);padding:18px 0 0}
       <div class="meter"><span id="bar-i"></span></div>
       <div class="metrics">
         <div class="metric"><small>波サイズ目安</small><b id="size-i">--</b></div>
-        <div class="metric"><small>波の周期</small><b id="period-i">--</b></div>
-        <div class="metric"><small>8〜16時の平均風</small><b id="wind-i">--</b></div>
-        <div class="metric"><small>最大瞬間風速</small><b id="gust-i">--</b></div>
         <div class="metric"><small>主な風向</small><b id="dir-i">--</b></div>
+        <div class="metric"><small>波高</small><b id="wave-i">--</b></div>
+        <div class="metric"><small>8〜16時の平均風</small><b id="wind-i">--</b></div>
+        <div class="metric"><small>天気</small><b id="weather-i">--</b></div>
         <div class="metric"><small>ショート向け波質</small><b id="quality-i">--</b></div>
       </div>
       <div class="advice" id="advice-i">予報取得後に評価します。</div>
@@ -65,10 +65,10 @@ footer{font-size:12px;color:var(--muted);padding:18px 0 0}
       <div class="meter"><span id="bar-h"></span></div>
       <div class="metrics">
         <div class="metric"><small>波サイズ目安</small><b id="size-h">--</b></div>
-        <div class="metric"><small>波の周期</small><b id="period-h">--</b></div>
-        <div class="metric"><small>8〜16時の平均風</small><b id="wind-h">--</b></div>
-        <div class="metric"><small>最大瞬間風速</small><b id="gust-h">--</b></div>
         <div class="metric"><small>主な風向</small><b id="dir-h">--</b></div>
+        <div class="metric"><small>波高</small><b id="wave-h">--</b></div>
+        <div class="metric"><small>8〜16時の平均風</small><b id="wind-h">--</b></div>
+        <div class="metric"><small>天気</small><b id="weather-h">--</b></div>
         <div class="metric"><small>ショート向け波質</small><b id="quality-h">--</b></div>
       </div>
       <div class="advice" id="advice-h">予報取得後に評価します。</div>
@@ -83,11 +83,11 @@ footer{font-size:12px;color:var(--muted);padding:18px 0 0}
     <h3>8:00〜16:00 時間別コンディション</h3>
     <div class="sub" style="margin-bottom:12px">海岸ごとに分けて表示します。両方とも同じ時刻の予報です。</div>
     <h4 style="margin:12px 0 6px">飯岡・信号下</h4>
-    <div class="tablewrap"><table><thead><tr><th>時刻</th><th>風向</th><th>風速</th><th>瞬間風速</th><th>波高</th><th>周期</th></tr></thead>
-    <tbody id="hourly-i"><tr><td colspan="6">予報取得待ち</td></tr></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>時刻</th><th>天気</th><th>風向</th><th>風速</th><th>波高</th></tr></thead>
+    <tbody id="hourly-i"><tr><td colspan="5">予報取得待ち</td></tr></tbody></table></div>
     <h4 style="margin:18px 0 6px">平井海岸</h4>
-    <div class="tablewrap"><table><thead><tr><th>時刻</th><th>風向</th><th>風速</th><th>瞬間風速</th><th>波高</th><th>周期</th></tr></thead>
-    <tbody id="hourly-h"><tr><td colspan="6">予報取得待ち</td></tr></tbody></table></div>
+    <div class="tablewrap"><table><thead><tr><th>時刻</th><th>天気</th><th>風向</th><th>風速</th><th>波高</th></tr></thead>
+    <tbody id="hourly-h"><tr><td colspan="5">予報取得待ち</td></tr></tbody></table></div>
   </section>
 
   <section class="notice">
@@ -146,6 +146,18 @@ function scoreSpot(data,idx){
  const score=weight?Math.round(total/weight*100):null;
  return {score,wind,sizeScore,periodScore,shortboard,wave,period,weight};
 }
+function weatherText(code){
+ if(code==null)return "不明";
+ if(code===0)return "☀️ 晴れ";
+ if([1,2].includes(code))return "🌤️ 晴れ時々曇り";
+ if(code===3)return "☁️ 曇り";
+ if([45,48].includes(code))return "🌫️ 霧";
+ if([51,53,55,56,57].includes(code))return "🌦️ 霧雨";
+ if([61,63,65,66,67,80,81,82].includes(code))return "🌧️ 雨";
+ if([71,73,75,77,85,86].includes(code))return "❄️ 雪";
+ if([95,96,99].includes(code))return "⛈️ 雷雨";
+ return "不明";
+}
 function windText(deg){return deg==null?"不明":compass(deg);}
 function setSpot(idx,d,s){
  const suffix=idx==="i"?"i":"h";
@@ -153,10 +165,15 @@ function setSpot(idx,d,s){
  $("rank-"+suffix).textContent=s.score==null?"データ不足":rank(s.score);
  $("bar-"+suffix).style.width=(s.score||0)+"%";
  $("size-"+suffix).textContent=surfSize(s.wave);
- $("period-"+suffix).textContent=s.period==null?"不明":s.period.toFixed(1)+"秒";
- const winds=d.hours.map(x=>x.wind).filter(x=>x!=null), gusts=d.hours.map(x=>x.gust).filter(x=>x!=null);
+ $("wave-"+suffix).textContent=s.wave==null?"不明":s.wave.toFixed(2)+" m";
+ const winds=d.hours.map(x=>x.wind).filter(x=>x!=null);
  $("wind-"+suffix).textContent=winds.length?avg(winds).toFixed(1)+" m/s":"不明";
- $("gust-"+suffix).textContent=gusts.length?Math.max(...gusts).toFixed(1)+" m/s":"不明";
+ const codes=d.hours.map(x=>x.weatherCode).filter(x=>x!=null);
+ const counts={};
+ codes.forEach(code=>counts[code]=(counts[code]||0)+1);
+ const commonCode=codes.length?Number(Object.keys(counts).reduce((best,code)=>counts[code]>counts[best]?code:best,Object.keys(counts)[0])):null;
+ const temps=d.hours.map(x=>x.temperature).filter(x=>x!=null);
+ $("weather-"+suffix).textContent=(weatherText(commonCode))+(temps.length?" / "+avg(temps).toFixed(0)+"℃":"");
  const dirs2=d.hours.map(x=>x.windDir).filter(x=>x!=null);
  $("dir-"+suffix).textContent=dirs2.length?windText(avg(dirs2)):"不明";
  $("quality-"+suffix).textContent=s.shortboard==null?"判定不可":Math.round(s.shortboard*100)+" / 100";
@@ -166,7 +183,7 @@ function setSpot(idx,d,s){
  $("advice-"+suffix).textContent=tips.join("。")+"。波の掘れ方は予報値だけでは判定できません。";
 }
 async function fetchSpot(spot){
- const weather=`https://api.open-meteo.com/v1/forecast?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=7`;
+ const weather=`https://api.open-meteo.com/v1/forecast?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wind_speed_10m,wind_direction_10m,wind_gusts_10m,weather_code,temperature_2m&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=7`;
  const marine=`https://marine-api.open-meteo.com/v1/marine?latitude=${spot.lat}&longitude=${spot.lon}&hourly=wave_height,wave_direction,wave_period,swell_wave_direction&timezone=Asia%2FTokyo&forecast_days=7`;
  const [wr,mr]=await Promise.all([fetch(weather),fetch(marine)]);
  if(!wr.ok||!mr.ok)throw new Error("予報APIに接続できませんでした");
@@ -175,7 +192,7 @@ async function fetchSpot(spot){
  const n=w.hourly.time.length;
  for(let j=0;j<n;j++){
   const t=w.hourly.time[j];
-  map[t]={time:t,wind:w.hourly.wind_speed_10m[j],windDir:w.hourly.wind_direction_10m[j],gust:w.hourly.wind_gusts_10m[j]};
+  map[t]={time:t,wind:w.hourly.wind_speed_10m[j],windDir:w.hourly.wind_direction_10m[j],gust:w.hourly.wind_gusts_10m[j],weatherCode:w.hourly.weather_code?.[j]??null,temperature:w.hourly.temperature_2m?.[j]??null};
  }
  (m.hourly.time||[]).forEach((t,j)=>{if(map[t]){map[t].wave=m.hourly.wave_height?.[j]??null;map[t].waveDir=m.hourly.wave_direction?.[j]??null;map[t].period=m.hourly.wave_period?.[j]??null;map[t].swellDir=m.hourly.swell_wave_direction?.[j]??null;}});
  return Object.values(map);
@@ -205,13 +222,12 @@ function render(){
  $("recommendation").textContent=winner+" 評価対象は8:00〜16:00。朝の時間帯だけでなく、日中の風の変化も確認してください。";
  const makeHourlyRows=hours=>hours.map(x=>`<tr>
    <td>${x.time.slice(11,16)}</td>
+   <td>${weatherText(x.weatherCode)}</td>
    <td>${windText(x.windDir)}</td>
    <td>${fmt(x.wind)} m/s</td>
-   <td>${fmt(x.gust)} m/s</td>
    <td>${fmt(x.wave)} m</td>
-   <td>${fmt(x.period)} 秒</td>
  </tr>`).join("");
- const noData='<tr><td colspan="6">選択日の8〜16時のデータがありません。</td></tr>';
+ const noData='<tr><td colspan="5">選択日の8〜16時のデータがありません。</td></tr>';
  $("hourly-i").innerHTML=makeHourlyRows(di.hours)||noData;
  $("hourly-h").innerHTML=makeHourlyRows(dh.hours)||noData;
 }
