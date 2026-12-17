@@ -76,7 +76,7 @@ footer{font-size:12px;color:var(--muted);padding:18px 0 0}
   </section>
 
   <section class="recommend">
-    <h3>今日のおすすめ</h3><p id="recommendation">予報を取得すると、ポイントと時間帯の目安を表示します。</p>
+    <h3 id="recommend-title">選択日のおすすめ</h3><p id="recommendation">予報を取得すると、ポイントと時間帯の目安を表示します。</p>
   </section>
 
   <section class="panel">
@@ -218,8 +218,33 @@ function render(){
  const di={hours:choose(cache.i)},dh={hours:choose(cache.h)};
  const si=scoreSpot(di,"i"),sh=scoreSpot(dh,"h");
  setSpot("i",di,si);setSpot("h",dh,sh);
- const winner=si.score==null||sh.score==null?"予報データが不足しているため比較できません。":si.score===sh.score?"両ポイントはほぼ同評価です。風の変化と現地の波を確認して選んでください。":si.score>sh.score?"飯岡・信号下が優勢です。":"平井海岸が優勢です。";
- $("recommendation").textContent=winner+" 評価対象は8:00〜16:00。朝の時間帯だけでなく、日中の風の変化も確認してください。";
+ const dateLabel=new Date(date+"T12:00:00+09:00").toLocaleDateString("ja-JP",{month:"numeric",day:"numeric",weekday:"short"});
+ $("recommend-title").textContent=dateLabel+"のおすすめ";
+ const bestWindow=(data,idx)=>{
+  const entries=data.hours.map(x=>({hour:Number(x.time.slice(11,13)),score:windScore(x.wind,x.gust,x.windDir,idx),item:x})).filter(x=>x.score!=null);
+  if(!entries.length)return null;
+  let best=null;
+  for(let n=0;n<entries.length;n++){
+   const pair=entries.slice(n,n+2);
+   if(pair.length===2&&pair[1].hour-pair[0].hour!==1)continue;
+   const value=avg(pair.map(x=>x.score));
+   if(!best||value>best.score)best={score:value,start:pair[0].hour,end:pair[pair.length-1].hour+1,items:pair};
+  }
+  return best;
+ };
+ const bi=bestWindow(di,"i"),bh=bestWindow(dh,"h");
+ let recommendation;
+ if(!bi&&!bh){
+  recommendation="風の予報データが不足しているため、おすすめの時間帯を判定できません。";
+ }else{
+  const pick=!bh||(bi&&bi.score>=bh.score)?{name:"飯岡・信号下",window:bi}:{name:"平井海岸",window:bh};
+  const w=pick.window;
+  const time=`${String(w.start).padStart(2,"0")}:00〜${String(w.end).padStart(2,"0")}:00ごろ`;
+  const windDirs=[...new Set(w.items.map(x=>x.item.windDir==null?null:windText(x.item.windDir)).filter(Boolean))].join("〜");
+  recommendation=`${pick.name}は${time}が特におすすめです。風の向き・強さの相性が比較的良く、面が整いやすそうです${windDirs?"（風向："+windDirs+"）":""}。予報上の目安なので、直前の風と現地の状況も確認してください。`;
+  if(bi&&bh&&Math.abs(bi.score-bh.score)<0.04)recommendation="両ポイントの風の条件は近い予報です。"+recommendation;
+ }
+ $("recommendation").textContent=recommendation;
  const makeHourlyRows=hours=>hours.map(x=>`<tr>
    <td>${x.time.slice(11,16)}</td>
    <td>${weatherText(x.weatherCode)}</td>
