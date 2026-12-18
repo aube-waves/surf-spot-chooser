@@ -56,6 +56,19 @@ table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}th,t
 .recommend{background:var(--navy);color:white;border-radius:16px;padding:18px;margin-top:16px}.recommend h3{margin:0 0 7px}.recommend p{margin:0;color:#e0f2fe}
 footer{font-size:12px;color:var(--muted);padding:18px 0 0}
 @media(max-width:720px){.grid{grid-template-columns:1fr}.status{margin-left:0;width:100%}.score{font-size:43px}}
+
+.hourly-section{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 5px 18px #082f490a;padding:17px;margin-top:16px}
+.hourly-section h3{margin:0 0 7px;font-size:18px}
+.hourly-section .sub{margin-bottom:12px}
+.hourly-spot{margin-top:16px}
+.hourly-spot h4{margin:0 0 7px;font-size:15px}
+.hourly-table-wrap{overflow-x:auto}
+.hourly-table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}
+.hourly-table th,.hourly-table td{padding:9px 7px;border-bottom:1px solid var(--line);text-align:center}
+.hourly-table th{background:#f1f5f9;color:#475569;font-weight:650}
+.hourly-table td:first-child,.hourly-table th:first-child{text-align:left}
+.hourly-weather{text-align:left!important}
+@media(max-width:380px){.hourly-section{padding:13px}.hourly-table{font-size:11px}.hourly-table th,.hourly-table td{padding:8px 5px}}
 </style>
 </head>
 <body>
@@ -128,6 +141,19 @@ footer{font-size:12px;color:var(--muted);padding:18px 0 0}
 
   <section class="recommend">
     <h3 id="recommend-title">選択日のおすすめ</h3><p id="recommendation">予報を取得すると、ポイントと時間帯の目安を表示します。</p>
+  </section>
+
+  <section class="hourly-section">
+    <h3 id="hourly-title">8:00〜16:00 時間別コンディション</h3>
+    <div class="sub">海岸ごとに分けて表示します。両方とも同じ時刻の予報です。</div>
+    <div class="hourly-spot">
+      <h4>飯岡・信号下</h4>
+      <div class="hourly-table-wrap"><table class="hourly-table"><thead><tr><th>時刻</th><th>天気</th><th>風向</th><th>風速</th><th>波高</th></tr></thead><tbody id="hourly-i"><tr><td colspan="5">予報取得中…</td></tr></tbody></table></div>
+    </div>
+    <div class="hourly-spot">
+      <h4>平井海岸</h4>
+      <div class="hourly-table-wrap"><table class="hourly-table"><thead><tr><th>時刻</th><th>天気</th><th>風向</th><th>風速</th><th>波高</th></tr></thead><tbody id="hourly-h"><tr><td colspan="5">予報取得中…</td></tr></tbody></table></div>
+    </div>
   </section>
 
 
@@ -327,10 +353,26 @@ function renderPeriodRow(id,hours,idx){
  details[0].textContent=surfSize(result.wave);
  details[1].textContent=mainWindDirection(hours);
 }
+function renderHourlyTable(id,hours){
+ const body=$(id);
+ const rows=hours.filter(x=>Number(x.time.slice(11,13))>=8&&Number(x.time.slice(11,13))<=16);
+ if(!rows.length){body.innerHTML='<tr><td colspan="5">予報データなし</td></tr>';return;}
+ body.innerHTML=rows.map(x=>{
+  const hour=x.time.slice(11,16);
+  const weather=weatherText(x.weatherCode);
+  const direction=windText(x.windDir);
+  const wind=x.wind==null?'—':Number(x.wind).toFixed(1)+' m/s';
+  const wave=x.wave==null?'—':Number(x.wave).toFixed(1)+' m';
+  return `<tr><td>${hour}</td><td class="hourly-weather">${weather}</td><td>${direction}</td><td>${wind}</td><td>${wave}</td></tr>`;
+ }).join('');
+}
+
 function render(){
  const date=$("date").value;if(!date||!cache.i)return;
  const choose=a=>a.filter(x=>x.time.startsWith(date)&&Number(x.time.slice(11,13))>=8&&Number(x.time.slice(11,13))<=16);
  const di={hours:choose(cache.i)},dh={hours:choose(cache.h)};
+ renderHourlyTable("hourly-i",di.hours);
+ renderHourlyTable("hourly-h",dh.hours);
  const si=scoreSpot(di,"i"),sh=scoreSpot(dh,"h");
  setSpot("i",di,si);setSpot("h",dh,sh);
  renderPeriodRow("period-i-am",di.hours.filter(x=>Number(x.time.slice(11,13))>=8&&Number(x.time.slice(11,13))<=12),"i");
