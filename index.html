@@ -133,7 +133,7 @@ footer{font-size:12px;color:var(--muted);padding:18px 0 0}
 
   <section class="notice">
     <strong>採点の考え方（中級者・ショートボード基準）</strong><br>
-    風50点／波サイズ25点／周期10点／波向き5点／ショートボード向け波質10点を基本に、取得できた項目の重みを100点に換算します。風速1m/s以下の時間は風向きに関係なく風を採点対象外とします。飯岡と平井は独立した風向き相性で評価し、良いオフショアは平均5m/sまで高評価、5m/sを超えると少しずつ減点します。飯岡の南寄り・平井の北寄りの風が強く続く場合は、総合点に上限を設けます。突風は採点に使用しません。波サイズはムネ〜カタ相当を目安に高く評価し、大きくなるほどサイズだけを理由に減点しません。平井海岸では大きな波と短周期が重なる場合、沖へのパドルアウトの負担を個別に加味します。オーバーヘッド相当は「エキスパートオンリー」と表示します。20点以下は「× きびしい」と表示します。<br><br>
+    風45点／波サイズ25点／周期10点／波向き5点／ショートボード向け波質10点を基本に、取得できた項目の重みを100点に換算します。風速1m/s以下の時間は風向きに関係なく風を採点対象外とします。飯岡と平井は独立した風向き相性で評価し、良いオフショアは平均5m/sまで高評価、5m/sを超えると少しずつ減点します。飯岡の南寄り・平井の北寄りの風が強く続く場合は、総合点に上限を設けます。突風は採点に使用しません。波サイズはムネ〜カタ相当を目安に高く評価し、大きくなるほどサイズだけを理由に減点しません。平井海岸では大きな波と短周期が重なる場合、沖へのパドルアウトの負担を個別に加味します。オーバーヘッド相当は「エキスパートオンリー」と表示します。20点以下は「× きびしい」と表示します。<br><br>
     <strong>大切な注意：</strong>波高は沖合の有義波高予報で、サーファーが見る波のフェイスサイズそのものではありません。サイズ表示は参考換算です。うねり・風波・水温はモデル予報であり、沿岸の実測値とは差が出ることがあります。水温は海面水温の予測値です。潮汐もモデル推定のため、特に海岸近くでは誤差があります。
   </section>
   <footer>予報：Open-Meteo Weather API / Marine API。予報値は更新・変更されます。海況の最終判断は現地情報・ライブカメラ等でも確認してください。</footer>
@@ -227,7 +227,7 @@ function scoreSpot(data,idx){
  const textureFactor=windWaveRatio==null?1:clamp(1-windWaveRatio*.45,.55,1);
  const shortboard=power==null?null:clamp(power*textureFactor,0,1);
  const adjustedSize=sizeScore==null?null:clamp(sizeScore*textureFactor,0,1);
- const components=[{v:wind,w:50},{v:adjustedSize,w:25},{v:periodScore,w:10},{v:waveDirScore,w:5},{v:shortboard,w:10}];
+ const components=[{v:wind,w:45},{v:adjustedSize,w:25},{v:periodScore,w:10},{v:waveDirScore,w:5},{v:shortboard,w:10}];
  const available=components.filter(c=>c.v!=null);
  const total=available.reduce((s,c)=>s+c.v*c.w,0);
  const weight=available.reduce((s,c)=>s+c.w,0);
@@ -347,7 +347,7 @@ function render(){
    const baseP=periodScoreForWave(x.wave,x.swellPeriod??x.period);
    const penalty=localSpotAdjustment(x.wave,x.swellPeriod??x.period,idx);
    const p=baseP==null?null:clamp(baseP-penalty,0,1);
-   const parts=[]; if(w!=null)parts.push({v:w,k:50}); if(z!=null)parts.push({v:z,k:25}); if(p!=null)parts.push({v:p,k:10});
+   const parts=[]; if(w!=null)parts.push({v:w,k:45}); if(z!=null)parts.push({v:z,k:25}); if(p!=null)parts.push({v:p,k:10});
    const total=parts.reduce((v,c)=>v+c.v*c.k,0),weight=parts.reduce((v,c)=>v+c.k,0);
    return {hour:Number(x.time.slice(11,13)),score:weight?total/weight:null,item:x};
   }).filter(x=>x.score!=null);
