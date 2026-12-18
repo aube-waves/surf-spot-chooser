@@ -186,7 +186,7 @@ const $=id=>document.getElementById(id);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const compass=d=>dirs[((Math.round(((d%360)+360)%360/22.5))%16)];
-function rank(s){return s>=90?"◎ エクセレント":s>=70?"○ 大満足":s>=35?"△ まずまず":s>=21?"▽ 厳しめ":"× きびしい";}
+function rank(s){return s>=85?"◎ エクセレント":s>=65?"○ 大満足":s>=40?"△ まずまず":s>=21?"▽ 厳しめ":"× きびしい";}
 function surfSize(m){if(m==null)return"不明"; if(m<.35)return"スネ";if(m<.55)return"ヒザ";if(m<.8)return"モモ";if(m<1.05)return"コシ";if(m<1.35)return"ハラ";if(m<1.7)return"ムネ";if(m<2.1)return"カタ";if(m<2.6)return"アタマ";return"オーバーヘッド";}
 // 共通ベース：波サイズはムネ〜カタを目安に高評価。サイズだけでは大きな波を減点しない。
 function sizeScoreForWave(wave){
