@@ -294,7 +294,7 @@ function render(){
   const w=pick.window;
   const time=`${String(w.start).padStart(2,"0")}:00〜${String(w.end).padStart(2,"0")}:00ごろ`;
   const windDirs=[...new Set(w.items.map(x=>x.item.windDir==null?null:windText(x.item.windDir)).filter(Boolean))].join("〜");
-  recommendation=`${pick.name}は8:00〜16:00の中では${time}が最もコンディションが良さそうです。風・波サイズ・周期を合わせて評価しています${windDirs?"（風向："+windDirs+"）":""}。予報上の目安なので、直前の風と現地の状況も確認してください。`;
+  recommendation=`${pick.name}は${time}が最もコンディションが良さそうです。風・波サイズ・周期を合わせて評価しています${windDirs?"（風向："+windDirs+"）":""}。予報上の目安なので、直前の風と現地の状況も確認してください。`;
   const iioakaHard=di.hours.some(x=>x.wave!=null&&x.wave>=2.1&&x.wind!=null&&x.wind>=2&&x.windDir!=null&&fit.i[Math.round((((x.windDir%360)+360)%360)/22.5)%16]<.45);
   if(iioakaHard)recommendation+=" 飯岡はアタマ以上かつオンショア寄りの時間帯があるため、無理せず「根性なし」など風をかわすポイントを優先候補にしてください（このアプリでは根性なしの予報は未取得です）。";
   if(bi&&bh&&Math.abs(bi.score-bh.score)<0.04)recommendation="両ポイントの総合条件は近い予報です。"+recommendation;
