@@ -286,13 +286,15 @@ function render(){
   recommendation="飯岡・信号下、平井海岸ともに20点以下の予報です。今日は両ポイントとも無理せず、ノーサーフ寄りの判断をおすすめします。";
  }else if(!bi&&!bh){
   recommendation="風の予報データが不足しているため、おすすめの時間帯を判定できません。";
+ }else if((si.score==null||si.score<=30)&&(sh.score==null||sh.score<=30)){
+  recommendation="今日は両ポイントとも30点以下の予報です。特におすすめできる時間帯はありません。無理せず、直前の風と現地の状況を確認してください。";
  }else{
-  const viableI=si.score==null||si.score>20,viableH=sh.score==null||sh.score>20;
+  const viableI=si.score!=null&&si.score>30,viableH=sh.score!=null&&sh.score>30;
   const pick=viableI&&!viableH?{name:"飯岡・信号下",window:bi}:viableH&&!viableI?{name:"平井海岸",window:bh}:(!bh||(bi&&bi.score>=bh.score))?{name:"飯岡・信号下",window:bi}:{name:"平井海岸",window:bh};
   const w=pick.window;
   const time=`${String(w.start).padStart(2,"0")}:00〜${String(w.end).padStart(2,"0")}:00ごろ`;
   const windDirs=[...new Set(w.items.map(x=>x.item.windDir==null?null:windText(x.item.windDir)).filter(Boolean))].join("〜");
-  recommendation=`${pick.name}は${time}が特におすすめです。風・波サイズ・周期を合わせて評価した結果、比較的条件が良さそうです${windDirs?"（風向："+windDirs+"）":""}。予報上の目安なので、直前の風と現地の状況も確認してください。`;
+  recommendation=`${pick.name}は8:00〜16:00の中では${time}が最もコンディションが良さそうです。風・波サイズ・周期を合わせて評価しています${windDirs?"（風向："+windDirs+"）":""}。予報上の目安なので、直前の風と現地の状況も確認してください。`;
   const iioakaHard=di.hours.some(x=>x.wave!=null&&x.wave>=2.1&&x.wind!=null&&x.wind>=2&&x.windDir!=null&&fit.i[Math.round((((x.windDir%360)+360)%360)/22.5)%16]<.45);
   if(iioakaHard)recommendation+=" 飯岡はアタマ以上かつオンショア寄りの時間帯があるため、無理せず「根性なし」など風をかわすポイントを優先候補にしてください（このアプリでは根性なしの予報は未取得です）。";
   if(bi&&bh&&Math.abs(bi.score-bh.score)<0.04)recommendation="両ポイントの総合条件は近い予報です。"+recommendation;
