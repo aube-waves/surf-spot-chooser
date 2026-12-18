@@ -133,7 +133,7 @@ footer{font-size:12px;color:var(--muted);padding:18px 0 0}
 
   <section class="notice">
     <strong>採点の考え方（中級者・ショートボード基準）</strong><br>
-    風55点／波サイズ20点／周期10点／波向き5点／ショートボード向け波質10点を基本に、取得できた項目の重みを100点に換算します。風速1m/s以下の時間は風向きに関係なく風を採点対象外とします。飯岡と平井は独立した風向き相性で評価し、良いオフショアは平均5m/sまで高評価、5m/sを超えると少しずつ減点します。飯岡の南寄り・平井の北寄りの風が強く続く場合は、総合点に上限を設けます。突風は採点に使用しません。波サイズは大きくなるほど加点し、加点幅は段階的に小さくします。周期はサイズに応じて評価し、小波では短周期、大きな波では長周期を高く評価します。オーバーヘッド相当は「エキスパートオンリー」と表示します。20点以下は「× きびしい」と表示します。<br><br>
+    風50点／波サイズ25点／周期10点／波向き5点／ショートボード向け波質10点を基本に、取得できた項目の重みを100点に換算します。風速1m/s以下の時間は風向きに関係なく風を採点対象外とします。飯岡と平井は独立した風向き相性で評価し、良いオフショアは平均5m/sまで高評価、5m/sを超えると少しずつ減点します。飯岡の南寄り・平井の北寄りの風が強く続く場合は、総合点に上限を設けます。突風は採点に使用しません。波サイズはムネ〜カタ相当を目安に高く評価し、大きくなるほどサイズだけを理由に減点しません。平井海岸では大きな波と短周期が重なる場合、沖へのパドルアウトの負担を個別に加味します。オーバーヘッド相当は「エキスパートオンリー」と表示します。20点以下は「× きびしい」と表示します。<br><br>
     <strong>大切な注意：</strong>波高は沖合の有義波高予報で、サーファーが見る波のフェイスサイズそのものではありません。サイズ表示は参考換算です。うねり・風波・水温はモデル予報であり、沿岸の実測値とは差が出ることがあります。水温は海面水温の予測値です。潮汐もモデル推定のため、特に海岸近くでは誤差があります。
   </section>
   <footer>予報：Open-Meteo Weather API / Marine API。予報値は更新・変更されます。海況の最終判断は現地情報・ライブカメラ等でも確認してください。</footer>
@@ -162,27 +162,26 @@ const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const compass=d=>dirs[((Math.round(((d%360)+360)%360/22.5))%16)];
 function rank(s){return s>=90?"◎ エクセレント":s>=70?"○ 大満足":s>=35?"△ まずまず":s>=21?"▽ 厳しめ":"× きびしい";}
 function surfSize(m){if(m==null)return"不明"; if(m<.35)return"スネ";if(m<.55)return"ヒザ";if(m<.8)return"モモ";if(m<1.05)return"コシ";if(m<1.35)return"ハラ";if(m<1.7)return"ムネ";if(m<2.1)return"カタ";if(m<2.6)return"アタマ";return"オーバーヘッド";}
-// サイズ評価：大きくなるほど加点。ただしサイズが上がるほど加点幅は小さくする。
+// 共通ベース：波サイズはムネ〜カタを目安に高評価。サイズだけでは大きな波を減点しない。
 function sizeScoreForWave(wave){
  if(wave==null)return null;
- if(wave<.35)return .15;
- if(wave<.55)return .25;
- if(wave<.80)return .40;
- if(wave<1.05)return .55;
- if(wave<1.35)return .68;
- if(wave<1.70)return .78;
- if(wave<2.10)return .87;
- if(wave<2.60)return .95;
- return 1;
+ if(wave<.35)return .15; if(wave<.55)return .25; if(wave<.80)return .40;
+ if(wave<1.05)return .55; if(wave<1.35)return .72; if(wave<1.70)return .90; return 1;
 }
-// 周期評価は波サイズと連動。小波は短周期、大きな波は長周期を高く評価。
+// 小波は短周期を許容。ムネ相当以上は長周期ほど高く評価。
 function periodScoreForWave(wave,period){
  if(wave==null||period==null)return null;
- if(wave<.80)return clamp(1-Math.max(0,period-6)*.12+Math.max(0,6-period)*.03,.25,1);
- if(wave<1.35)return clamp(.68+(period-7)*.035,.50,.90);
- if(wave<1.70)return clamp(.58+(period-7)*.07,.30,.95);
- if(wave<2.10)return clamp(.48+(period-7)*.09,.20,1);
- return clamp(.35+(period-7)*.11,.15,1);
+ if(wave<.80)return clamp(1-Math.max(0,period-6)*.10+Math.max(0,6-period)*.025,.30,1);
+ if(wave<1.35)return clamp(.72+(period-8)*.025,.55,.90);
+ if(wave<1.70)return clamp(.55+(period-7)*.065,.30,.95);
+ return clamp(.40+(period-7)*.10,.15,1);
+}
+// ポイント別補正は共通採点から分離。未登録ポイントには補正をかけない。
+const spotAdjustments={i:{},h:{shortPeriodLargeWavePenalty:{fromWave:1.35,belowPeriod:8,maxPenalty:.30}}};
+function localSpotAdjustment(wave,period,idx){
+ const rule=spotAdjustments[idx]?.shortPeriodLargeWavePenalty;
+ if(!rule||wave==null||period==null||wave<rule.fromWave||period>=rule.belowPeriod)return 0;
+ return clamp((rule.belowPeriod-period)*.10,0,rule.maxPenalty);
 }
 function windScore(speed,dir,idx){
  if(speed==null||speed<=1||dir==null)return null;
@@ -215,9 +214,11 @@ function scoreSpot(data,idx){
  const criticalHours=windHours.filter(x=>criticalWind[idx].has(Math.round((((x.windDir%360)+360)%360)/22.5)%16));
  const criticalRatio=windHours.length?criticalHours.length/windHours.length:0;
  const criticalWindAvg=avg(criticalHours.map(x=>x.wind));
- // ショート向けサイズ：コシ〜ハラ相当を最高評価にし、大きすぎる波は段階的に下げる。
+ // 共通ベース採点 + ポイント固有の補正（平井：大きな波の短周期でパドルアウト負担を加味）。
  const sizeScore=sizeScoreForWave(wave);
- const periodScore=periodScoreForWave(wave,period);
+ const basePeriodScore=periodScoreForWave(wave,period);
+ const localPenalty=localSpotAdjustment(wave,period,idx);
+ const periodScore=basePeriodScore==null?null:clamp(basePeriodScore-localPenalty,0,1);
  const swellDir=avg(data.hours.map(x=>x.swellDir).filter(x=>x!=null));
  const waveDirScore=swellDir==null?null:.65;
  const swellPower=swell!=null&&period!=null?swell*period:(wave!=null&&period!=null?wave*period:null);
@@ -226,7 +227,7 @@ function scoreSpot(data,idx){
  const textureFactor=windWaveRatio==null?1:clamp(1-windWaveRatio*.45,.55,1);
  const shortboard=power==null?null:clamp(power*textureFactor,0,1);
  const adjustedSize=sizeScore==null?null:clamp(sizeScore*textureFactor,0,1);
- const components=[{v:wind,w:55},{v:adjustedSize,w:20},{v:periodScore,w:10},{v:waveDirScore,w:5},{v:shortboard,w:10}];
+ const components=[{v:wind,w:50},{v:adjustedSize,w:25},{v:periodScore,w:10},{v:waveDirScore,w:5},{v:shortboard,w:10}];
  const available=components.filter(c=>c.v!=null);
  const total=available.reduce((s,c)=>s+c.v*c.w,0);
  const weight=available.reduce((s,c)=>s+c.w,0);
@@ -343,8 +344,10 @@ function render(){
   const entries=data.hours.map(x=>{
    const w=windScore(x.wind,x.windDir,idx);
    const z=sizeScoreForWave(x.wave);
-   const p=periodScoreForWave(x.wave,x.swellPeriod??x.period);
-   const parts=[]; if(w!=null)parts.push({v:w,k:55}); if(z!=null)parts.push({v:z,k:20}); if(p!=null)parts.push({v:p,k:10});
+   const baseP=periodScoreForWave(x.wave,x.swellPeriod??x.period);
+   const penalty=localSpotAdjustment(x.wave,x.swellPeriod??x.period,idx);
+   const p=baseP==null?null:clamp(baseP-penalty,0,1);
+   const parts=[]; if(w!=null)parts.push({v:w,k:50}); if(z!=null)parts.push({v:z,k:25}); if(p!=null)parts.push({v:p,k:10});
    const total=parts.reduce((v,c)=>v+c.v*c.k,0),weight=parts.reduce((v,c)=>v+c.k,0);
    return {hour:Number(x.time.slice(11,13)),score:weight?total/weight:null,item:x};
   }).filter(x=>x.score!=null);
